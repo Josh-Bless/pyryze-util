@@ -1,12 +1,12 @@
 
 plugins {
-	id 'org.asciidoctor.jvm.convert' version '3.3.2'
-	id 'java'
-    id 'application'
+	id 'java-library'
+    id "com.vanniktech.maven.publish" version "0.36.0"
+    id 'signing'
 }
 
-group = 'com.pyryze-util'
-version = '0.0.1-SNAPSHOT'
+group = "io.github.josh-bless"
+version = '0.1.0'
 
 java {
 	toolchain {
@@ -14,6 +14,48 @@ java {
 	}
 }
 
+signing {
+    def keyPath = findProperty("signing.keyFile") as String
+    useInMemoryPgpKeys(
+        findProperty("signing.keyId") as String,
+        file(keyPath).text as String,
+        findProperty("signing.password") as String
+    )
+    sign(publishing.publications)
+}
+
+mavenPublishing {
+
+  publishToMavenCentral()
+  
+  coordinates("io.github.josh-bless", "pyryze-util", "0.1.0")
+
+  pom {
+    name = "pyryze-util"
+    description = "Lightweight Java library containing reusable reactive and non-reactive utilities for Pyryze microservices"
+    inceptionYear = "2026"
+    url = "https://github.com/josh-bless/pyryze-util/"
+    licenses {
+      license {
+        name = "The Apache License, Version 2.0"
+        url = "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        distribution = "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    }
+    developers {
+      developer {
+        id = "josh-bless"
+        name = "Onyeche Joshua Blessing"
+        url = "https://github.com/josh-bless/"
+      }
+    }
+    scm {
+      url = "https://github.com/josh-bless/pyryze-util/"
+      connection = "scm:git:git://github.com/josh-bless/pyryze-util.git"
+      developerConnection = "scm:git:ssh://git@github.com/josh-bless/pyryze-util.git"
+    }
+  }
+}
 
 tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += "--enable-preview"
@@ -48,4 +90,3 @@ dependencies {
 test {
 	useJUnitPlatform()
 }
-
